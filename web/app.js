@@ -17,6 +17,12 @@ const settingsButton = el("open-settings");
 const setupToggle = el("setup-toggle");
 const variety = el("move-variety");
 const varietyKey = "slmchess-move-variety";
+const lookahead = el("tactical-lookahead");
+const lookaheadKey = "slmchess-tactical-lookahead";
+try { lookahead.checked = localStorage.getItem(lookaheadKey) !== "off"; } catch {}
+lookahead.addEventListener("change", () => {
+  try { localStorage.setItem(lookaheadKey, lookahead.checked ? "on" : "off"); } catch {}
+});
 try {
   const saved = Number(localStorage.getItem(varietyKey));
   if (Number.isInteger(saved) && saved >= Number(variety.min) && saved <= Number(variety.max)) {
@@ -34,19 +40,35 @@ variety.addEventListener("input", () => {
 setupToggle.addEventListener("click", () => {
   setupToggle.setAttribute("aria-expanded", String(setupToggle.getAttribute("aria-expanded") !== "true"));
 });
-const themeChoices = [...settings.querySelectorAll('input[name="theme"]')];
+const themeToggle = el("theme-toggle");
 function applyTheme(theme) {
   favicon.href = brandArtwork + (theme === "dark" ? "#dark" : "");
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f6f7f3" : "#171a17";
-  for (const choice of themeChoices) choice.checked = choice.value === theme;
+  themeToggle.checked = theme === "dark";
 }
 applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
 settingsButton.addEventListener("click", () => settings.showModal());
 settings.addEventListener("close", () => settingsButton.focus());
-settings.addEventListener("change", event => {
-  if (!themeChoices.includes(event.target)) return;
-  const theme = event.target.value;
+// Older browsers retarget backdrop events to the dialog without light-dismiss support.
+if (!("closedBy" in settings)) {
+  const onBackdrop = event => {
+    const rect = settings.getBoundingClientRect();
+    return event.target === settings && (event.clientX < rect.left || event.clientX >= rect.right ||
+      event.clientY < rect.top || event.clientY >= rect.bottom);
+  };
+  let startedOutside = false;
+  settings.addEventListener("pointerdown", event => { startedOutside = onBackdrop(event); });
+  settings.addEventListener("pointercancel", () => { startedOutside = false; });
+  settings.addEventListener("click", event => {
+    if (settings.open && startedOutside && onBackdrop(event)) settings.close();
+    startedOutside = false;
+  });
+  settings.addEventListener("close", () => { startedOutside = false; });
+}
+
+themeToggle.addEventListener("change", () => {
+  const theme = themeToggle.checked ? "dark" : "light";
   applyTheme(theme);
   try { localStorage.setItem("slmchess-theme", theme); } catch {}
 });
@@ -262,12 +284,8 @@ function renderSettings() {
   el("black-field").hidden = mode === "human-black";
   el("white-field").querySelector("span").textContent = mode === "computer" ? "White" : "Computer";
   el("black-label").textContent = mode === "computer" ? "Black" : "Computer";
-  const availableCount = modelList.filter(model => model.available).length;
-  const badge = el("engine-badge");
-  badge.textContent = loadingModels ? "Checking models" : availableCount + "/3 models ready";
-  badge.classList.toggle("ready", availableCount > 0);
-  el("model-hint").textContent = !loadingModels && !availableCount ? "No trained models" : "";
-  el("refresh-models").disabled = loadingModels;
+  el("model-hint").textContent = !loadingModels && !modelList.some(model => model.available)
+    ? "No trained models" : "";
 }
 async function refreshModels() {
   loadingModels = true;
@@ -666,6 +684,7 @@ async function playModel({fromReview = false} = {}) {
       fen: from.initial_fen,
       tier: tierToPlay(from),
       top_k: Number(variety.value),
+      lookahead: lookahead.checked,
     });
     if (!Array.isArray(result.moves) || result.moves.length !== previousMoves.length + 1
        || !previousMoves.every((move,i) => result.moves[i] === move)
@@ -803,7 +822,6 @@ el("replay-play").addEventListener("click", () => {
   renderReplay();
 });
 el("new-game").addEventListener("click",newGame);
-el("refresh-models").addEventListener("click",async () => { await refreshModels(); schedule(); });
 modeSelect.addEventListener("change", () => { renderSettings(); render(); });
 for (const select of [whiteSelect, blackSelect]) select.addEventListener("change", () => { renderTierIcons(); render(); });
 el("flip").addEventListener("click", () => {

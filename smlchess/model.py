@@ -122,11 +122,12 @@ def prefer_fresh_positions(board, candidates):
 
 
 @torch.inference_mode()
-def choose_move(model, board, *, avoid_repetition=True, top_k=1):
-    """Sample uniformly from the top K legal moves after the repetition guard."""
+def choose_move(model, board, *, avoid_repetition=True, top_k=1, lookahead=False):
+    """Choose a legal policy move, optionally reranked by the tactical guard."""
     candidates = legal_move_ids(board)
     if not candidates or board.is_game_over():
         return None
+    all_candidates = candidates
     if avoid_repetition:
         candidates = prefer_fresh_positions(board, candidates)
     if hasattr(model, "score_board"):
@@ -135,6 +136,12 @@ def choose_move(model, board, *, avoid_repetition=True, top_k=1):
         ids = [BOS] + [MOVE_IDS[move.uci()] for move in board.move_stack]
         tokens = torch.tensor([ids[-model.config.context:]], device=model.token.weight.device)
         scores = model(tokens, last_only=True)[0]
+    if lookahead:
+        from .lookahead import weighted_choice
+        legal = scores[[token for _, token in all_candidates]].detach().cpu().tolist()
+        ranked = sorted(((move, score) for (move, _), score in zip(all_candidates, legal)),
+                        key=lambda pair: pair[1], reverse=True)
+        return weighted_choice(board, ranked, {move for move, _ in candidates}, top_k)
     legal_scores = scores[[token for _, token in candidates]]
     count = min(top_k, len(candidates))
     if count == 1:

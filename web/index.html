@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f6f7f3">
   <title>SLMChess · Play</title>
   <script>try { if (localStorage.getItem("slmchess-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-  <link rel="stylesheet" href="/app.css?v=0.1.19">
-  <script src="/app.js?v=0.1.19" defer></script>
+  <link rel="stylesheet" href="/app.css?v=0.1.26">
+  <script src="/app.js?v=0.1.26" defer></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -182,21 +182,36 @@
     </section>
   </main>
 
-  <dialog id="settings" aria-labelledby="settings-title">
+  <dialog id="settings" aria-labelledby="settings-title" closedby="any">
     <div class="settings-head"><h2 id="settings-title">Settings</h2><form method="dialog">
       <button type="submit" class="icon-button" aria-label="Close settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#close-icon"/></svg>
       </button>
     </form></div>
     <div class="move-variety">
-      <div class="variety-heading"><label for="move-variety">Move variety</label><output id="variety-value" for="move-variety">1</output></div>
-      <input id="move-variety" type="range" min="1" max="10" step="1" value="1" aria-describedby="variety-hint">
-      <small id="variety-hint">1 = best move. Higher = random among the top K.</small>
+      <div class="variety-heading">
+        <label class="settings-caption" for="move-variety">Move variety</label>
+        <input id="move-variety" type="range" min="1" max="10" step="1" value="1" aria-describedby="variety-hint">
+        <output id="variety-value" for="move-variety">1</output>
+      </div>
+      <small id="variety-hint">1 = highest-ranked move. Higher values allow more variety.</small>
     </div>
-    <fieldset class="theme-options"><legend>Theme</legend>
-      <label class="theme-choice"><input type="radio" name="theme" value="light" checked> Light</label>
-      <label class="theme-choice"><input type="radio" name="theme" value="dark"> Dark</label>
-    </fieldset>
+    <div class="lookahead-group">
+      <label class="lookahead-setting">
+        <span class="settings-caption">Tactical lookahead</span>
+        <input type="checkbox" id="tactical-lookahead" role="switch" aria-describedby="lookahead-hint" checked>
+        <span class="lookahead-switch" aria-hidden="true"></span>
+        <span class="lookahead-state" aria-hidden="true"><span class="lookahead-on">On</span><span class="lookahead-off">Off</span></span>
+      </label>
+      <small id="lookahead-hint">Checks replies for mate and material loss before choosing.</small>
+    </div>
+    <hr class="settings-divider">
+    <label class="lookahead-setting theme-setting">
+      <span class="settings-caption">Theme</span>
+      <input type="checkbox" id="theme-toggle" role="switch" aria-label="Dark theme">
+      <span class="lookahead-switch" aria-hidden="true"></span>
+      <span class="lookahead-state" aria-hidden="true"><span class="lookahead-on">Dark</span><span class="lookahead-off">Light</span></span>
+    </label>
     <fieldset class="palette-options"><legend>Board colors</legend>
       <label class="palette-choice" data-board-palette="green"><input type="radio" name="board-palette" value="green"><span class="palette-swatch" aria-hidden="true"></span><span>Green</span></label>
       <label class="palette-choice" data-board-palette="walnut"><input type="radio" name="board-palette" value="walnut"><span class="palette-swatch" aria-hidden="true"></span><span>Walnut</span></label>
@@ -210,13 +225,6 @@
       <label class="piece-choice"><input type="radio" name="pieces" value="graphic"><span class="piece-preview" data-piece-preview="graphic" aria-hidden="true"></span><span>Graphic</span></label>
       <label class="piece-choice"><input type="radio" name="pieces" value="merida"><span class="piece-preview" data-piece-preview="merida" aria-hidden="true"></span><span>Merida</span></label>
     </fieldset>
-    <div class="settings-models">
-      <span class="engine-badge" id="engine-badge">Checking models</span>
-      <button type="button" class="quiet" id="refresh-models">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>
-        Refresh models
-      </button>
-    </div>
     <p class="art-credits">
       Classic · <a href="https://github.com/LexLuengas/chessnut-pieces" target="_blank" rel="noopener noreferrer">Chessnut</a> by Alexis Luengas<br>
       Modern · <a href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard_transparent" target="_blank" rel="noopener noreferrer">Cburnett</a>

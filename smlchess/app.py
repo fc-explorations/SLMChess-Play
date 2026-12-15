@@ -11,6 +11,7 @@ from flask import Flask, jsonify, request, send_from_directory
 import torch
 
 from .model import choose_move, load_checkpoint
+from .lookahead import PIECE_POINTS
 from .chess_phase import config as phase_config, routed_checkpoint
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,14 +61,11 @@ def replay(moves, fen=None):
     return board, san
 
 
-MATERIAL_POINTS = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
-
-
 def material_summary(board):
     """Count actual captures by player and value the pieces still on the board."""
     summary = {"white": {"captured": [], "points": 0}, "black": {"captured": [], "points": 0}}
     for piece in board.piece_map().values():
-        summary["white" if piece.color else "black"]["points"] += MATERIAL_POINTS[piece.piece_type]
+        summary["white" if piece.color else "black"]["points"] += PIECE_POINTS[piece.piece_type]
     history = board.copy()
     while history.move_stack:
         move = history.pop()
@@ -168,6 +166,9 @@ def create_app(directory=None):
         top_k = payload.get("top_k", 1)
         if type(top_k) is not int or not 1 <= top_k <= MAX_TOP_K:
             return jsonify(detail=f"Choose a whole number from 1 to {MAX_TOP_K} for move variety"), 400
+        lookahead = payload.get("lookahead", True)
+        if type(lookahead) is not bool:
+            return jsonify(detail="Lookahead must be on or off"), 400
         if board.is_game_over() or len(board.move_stack) >= MAX_PLIES:
             return jsonify(state(board, san))
         general = directory / f"{tier}.pt"
@@ -180,7 +181,7 @@ def create_app(directory=None):
                 model = model_for(path, path.stat().st_mtime_ns)
                 if custom and not hasattr(model, "score_board"):
                     return jsonify(detail="This older model needs move history from the standard starting position."), 422
-                move = choose_move(model, board, top_k=top_k)
+                move = choose_move(model, board, top_k=top_k, lookahead=lookahead)
             except (OSError, RuntimeError, ValueError, EOFError, UnpicklingError):
                 if phase == "general":
                     app.logger.exception("Could not use %s checkpoint", tier)
@@ -190,7 +191,7 @@ def create_app(directory=None):
                     model = model_for(general, general.stat().st_mtime_ns)
                     if custom and not hasattr(model, "score_board"):
                         return jsonify(detail="This older model needs move history from the standard starting position."), 422
-                    move = choose_move(model, board, top_k=top_k)
+                    move = choose_move(model, board, top_k=top_k, lookahead=lookahead)
                     phase = "general"
                 except (OSError, RuntimeError, ValueError, EOFError, UnpicklingError):
                     app.logger.exception("Could not use %s general checkpoint", tier)
@@ -199,7 +200,7 @@ def create_app(directory=None):
             return jsonify(detail="Model did not return a legal move"), 500
         san.append(board.san(move))
         board.push(move)
-        return jsonify({**state(board, san), "model_phase": phase})
+        return jsonify({**state(board, san), "model_phase": phase, "lookahead": lookahead})
 
     return app
 
