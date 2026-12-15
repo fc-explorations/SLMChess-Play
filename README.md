@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="macos/HeaderMark-dark.svg">
+    <img src="macos/HeaderMark.svg" alt="SLMChess circuit knight logo" width="112" height="112">
+  </picture>
+</p>
+
 # SLMChess Play
 
 **What happens when you teach a small model to predict the next chess move from human games?** SLMChess lets you play the answer on your Mac. Pick a training level, set up a position, or let two models play each other. Everything runs locally after setup.
