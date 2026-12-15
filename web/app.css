@@ -10,6 +10,7 @@
   --serif: Baskerville, Georgia, "Times New Roman", serif;
   --icon-size: 1.25em;
   --icon-gap: .5em;
+  --icon-stroke: 1.8;
   font: 16px/1.4 "Avenir Next", system-ui, sans-serif;
   font-synthesis: none;
   background: var(--bg);
@@ -64,7 +65,7 @@ button svg, .field svg {
   width: var(--icon-size);
   height: var(--icon-size);
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
@@ -87,9 +88,7 @@ button svg, .field svg {
   }
 }
 :is(.icon-button, .on-replay, .history-move, .field select, .settings-button):hover:not(:disabled) { color: var(--accent-ink); }
-.icon-button:hover svg, .on-replay:hover:not(:disabled) svg { transform: scale(1.12); }
 .icon-button { width: 2.7em; height: 2.7em; min-width: 40px; padding: 0; }
-.icon-button svg { width: 1.4em; height: 1.4em; }
 
 /* Setup rail */
 .controls {
@@ -200,6 +199,10 @@ h1 { font-size: 3.125em; line-height: 1; }
 #model-hint { margin-top: .6em; }
 .playback { padding-top: .45em; }
 .play-actions { display: grid; grid-template-columns: 1fr; row-gap: .5em; }
+/* Use one quiet toolbar treatment; reserve the board accent for active controls. */
+:is(.setup-toggle, .play-actions > button, .speed > svg):not(:disabled) { color: var(--text); }
+:is(.setup-toggle[aria-expanded="true"], #toggle-play:has(use[href="#pause-icon"]),
+    #replay-play:has(use[href="#pause-icon"])) { color: var(--accent-ink); }
 .speed { grid-column: 1 / -1; }
 .speed-needle { display: none; }
 .speed:has(option[value="1200"]:checked) [data-speed="1200"],
@@ -230,7 +233,10 @@ h1 { font-size: 3.125em; line-height: 1; }
 .board-footer { display: grid; grid-template-rows: 2.3em; }
 .board-bottom-row { min-width: 0; }
 .board-status-line { display: flex; flex: 1 1 0; min-width: 0; align-items: baseline; gap: .45em; white-space: nowrap; }
-.board-footer h2 { font-size: clamp(1em, 1.48vw, 1.42em); line-height: 1.12; white-space: nowrap; flex: 0 1 auto; }
+/* Keep the serif for headings, not live game feedback. */
+.board-footer h2 { font: inherit; font-weight: 600; flex: 0 1 auto; }
+.board-status-line { font-size: .9em; line-height: 1.25; }
+.board-footer .board-note { font-size: inherit; }
 .board-status-line > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board-footer .seat { flex: none; white-space: nowrap; }
 .board-footer .board-note { flex: 0 1 auto; line-height: 1.2; }
@@ -277,6 +283,7 @@ h1 { font-size: 3.125em; line-height: 1; }
 .board-stage { position: relative; --board-edge: #343a31; --board-edge-width: 3px; }
 [data-theme="dark"] .board-stage { --board-edge: #e4dfce; }
 .position-evaluation {
+  --evaluation-edge-width: var(--board-edge-width);
   --evaluation-track-color: var(--board-light);
   --evaluation-fill-color: var(--board-dark);
   position: absolute;
@@ -301,7 +308,7 @@ h1 { font-size: 3.125em; line-height: 1; }
   position: absolute;
   inset: 0;
   z-index: 1;
-  border: var(--board-edge-width) solid var(--board-edge);
+  border: var(--evaluation-edge-width) solid var(--board-edge);
   border-radius: inherit;
 }
 .evaluation-fill {
@@ -332,10 +339,27 @@ h1 { font-size: 3.125em; line-height: 1; }
 .evaluation-whole { right: 100%; }
 .evaluation-fraction { left: 100%; }
 .evaluation-updating .evaluation-score { opacity: .74; }
+@media (max-width: 740px) {
+  .board-area {
+    /* Reserve a slim score gutter without resizing the squares. */
+    --evaluation-inset: clamp(0px, calc(27px - (100vw - min(93vw, 560px)) / 2), 11px);
+    position: relative;
+    left: calc(-1 * var(--evaluation-inset));
+  }
+  .position-evaluation {
+    --evaluation-edge-width: 1px;
+    --evaluation-gutter: calc((100vw - 100cqw) / 2 + var(--evaluation-inset));
+    right: calc(-4px - min(17px, var(--evaluation-gutter) / 2));
+    width: 8px;
+  }
+  .evaluation-score {
+    font-size: clamp(7px, calc((var(--evaluation-gutter) - 3px) / 2.75), 9px);
+  }
+  /* Center the whole number on narrow screens, where the sign needs room too. */
+  :is(.evaluation-whole, .evaluation-fraction) { position: static; }
+}
 @media (max-width: 480px) {
-  .board-area { position: relative; left: -11px; }
-  .position-evaluation { right: -21.5px; width: 7px; }
-  .evaluation-score { font-size: 7px; margin-top: 7px; }
+  .board-area { --evaluation-inset: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .evaluation-fill { transition: none; } }
 .board {
@@ -429,7 +453,6 @@ h1 { font-size: 3.125em; line-height: 1; }
 }
 .replay-bar { display: flex; gap: .48em; padding: 1.1em 0 0; align-items: center; }
 .on-replay { width: 2.5em; min-height: max(36px, 2.35em); padding: 0; }
-.on-replay svg { stroke-width: 2.2; }
 .replay-bar .on-replay:not(.replay-copy) { flex: 0 1 2.5em; min-width: 26px; }
 .replay-copy { flex: none; width: auto; margin-inline-start: auto; padding-inline: .3em; white-space: nowrap; font-size: .9em; }
 
@@ -547,8 +570,7 @@ dialog button { font-size: .86rem; }
 }
 @container (max-width: 350px) {
   .board-footer .seat { font-size: .72em; }
-  .board-footer h2 { font-size: 1em; }
-  .board-footer .board-note { font-size: .76em; }
+  .board-footer .board-status-line { font-size: .8em; }
 }
 @media (max-width: 960px) {
   .workspace { grid-template-columns: minmax(0, 1fr) minmax(238px, 32%); grid-template-rows: auto minmax(0, 1fr); }
@@ -563,7 +585,7 @@ dialog button { font-size: .86rem; }
   }
   .brand { min-height: 0; padding: 0; border: none; gap: .3em; }
   h1 { font-size: 2.5em; }
-  .setup-toggle { display: flex; color: var(--accent-ink); }
+  .setup-toggle { display: flex; }
   .setup-toggle[aria-expanded="false"] + .setup, .setup h2, .settings-button :is(span, .chevron) { display: none; }
   .settings-button { grid-area: 1 / 2; min-height: 40px; border: none; }
   .setup, .playback { grid-column: 1 / -1; padding: 0; }
@@ -586,10 +608,11 @@ dialog button { font-size: .86rem; }
   .brand-mark { width: 3.125em; }
   h1 { font-size: clamp(1.78em, 8vw, 2.5em); }
   .setup-toggle { padding-inline: .6em; }
+  .play-actions { column-gap: clamp(.4em, 2.3vw, 1em); }
   .setup { grid-template-columns: 1fr; padding-block: .5em; }
   .tier-fields { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
   .workspace .board-area, .workspace:has(.playback:not([hidden])) .board-area { width: min(93%, 560px); margin: .5em auto 0; }
-  .board-footer h2 { font-size: clamp(.96em, 3.1vw, 1.2em); }
+  .board-footer .board-status-line { font-size: .84em; }
   .seat { gap: .35em; font-size: .77em; }
   .history { padding: .8em .8em max(1em, env(safe-area-inset-bottom)); max-width: calc(560px + 1.6em); margin: auto; }
   .panel-heading { padding-top: .8em; }
