@@ -1,0 +1,25 @@
+<svg id="dark" xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <style>.trace{stroke:#7c827b}.knight{fill:#151915}svg:target .trace{stroke:#a8afa6}svg:target .knight{fill:#f1f2ec}</style>
+  <defs>
+    <clipPath id="tile"><rect x="13" y="13" width="102" height="102"/></clipPath>
+    <path id="horse" d="M81 439V410H91 C84 403 81 395 82 387C83 377 90 371 101 366 C111 361 115 356 115 348Q115 342 109 340 L65 314L63 291L81 287L63 282L64 259L81 256L64 251 L66 228L82 226L67 219Q68 208 71 196L88 197 L73 188Q76 175 80 166L95 168L83 158Q87 146 93 136 L107 140L97 129Q103 118 111 109L125 115L118 102 Q126 94 136 87L148 96L145 83Q154 77 166 73L171 81 C181 63 197 47 218 39Q223 38 222 42Q215 61 214 73 C234 76 250 83 257 92C270 115 279 125 301 140 C316 149 320 162 316 186L304 186L306 196 Q299 205 288 205C277 205 267 185 248 188 Q221 191 202 181C205 206 220 218 243 240 C272 266 292 292 292 328L266 339Q260 341 261 348 C262 358 267 363 278 368C296 376 299 397 285 410 H295V439Z"/>
+    <g id="piece" transform="translate(74 74) scale(.1525) translate(-190 -239)"><use href="#horse"/></g>
+    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="white"/>
+      <use href="#piece" fill="black" stroke="black" stroke-width="28" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g class="trace" clip-path="url(#tile)" mask="url(#gap)" fill="none" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M119 21H47L37 31V50L29 58"/>
+    <path d="M119 32H54L47 39V56"/>
+    <path d="M9 85H40L49 76H57"/>
+    <path d="M9 96H45L53 88H67"/>
+    <path d="M9 107H55L63 98H84L94 108H102"/>
+    <path d="M87 47V55L95 63H102"/>
+    <path d="M87 72H94L104 82H108"/>
+    <circle cx="26" cy="61" r="4.6"/><circle cx="47" cy="61" r="4.6"/>
+    <circle cx="87" cy="42" r="4.6"/><circle cx="107" cy="63" r="4.6"/>
+    <circle cx="112" cy="82" r="4.6"/><circle cx="107" cy="108" r="4.6"/>
+  </g>
+  <use class="knight" href="#piece"/>
+</svg>
