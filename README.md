@@ -20,17 +20,23 @@ Lookahead is on by default. It runs after the model scores the moves, so you can
 
 ## Quick start
 
-1. On an **Apple silicon Mac**, download the Mac ZIP from [the latest release](https://github.com/fc-explorations/SLMChess-Play/releases/latest) and unzip it. You can also clone this repository or choose **Code → Download ZIP**. All three include the same nine trained models; no sign-in or separate weight download is required.
-2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if you don’t already have it (with Homebrew: `brew install uv`).
-3. Open **Play SLMChess.command**, or run this from the app folder:
+1. On an **Apple silicon Mac** (macOS 14 or later), download **SLMChess.dmg** from [the latest release](https://github.com/fc-explorations/SLMChess-Play/releases/latest).
+2. Open the disk image and drag **SLMChess.app** to **Applications**. Then open **SLMChess** from Applications.
+3. Choose **Play White**, **Play Black**, or **Model vs. model**, then click **New game**.
 
-   ```sh
-   /bin/zsh './Play SLMChess.command'
-   ```
+Python, the player, and all nine trained models are included. You don’t need Terminal, an account, or an internet connection after downloading. Optional Stockfish is [installed separately](#optional-play-against-stockfish).
 
-4. The launcher opens [the board in your browser](http://127.0.0.1:18765/). Choose **Play White**, **Play Black**, or **Model vs. model**, then click **New game**. Leave the launcher’s Terminal window open while you play. Press Control-C there to stop it.
+This community build is not Apple-notarized. If macOS blocks the first launch and you trust the GitHub download, first verify the published checksum, then follow [Apple’s Open Anyway instructions](https://support.apple.com/en-gb/102445). There is no need to change your system-wide security settings. The app was tested on Apple silicon; it does not support Intel Macs.
 
-The first launch needs internet to install Python and its dependencies. After that, play is local and does not need an API key, an engine service, or a connection. The bundled setup targets Apple silicon, not Intel Macs.
+### Run from source instead
+
+Clone this repository or choose **Code → Download ZIP**. All nine checkpoints are included. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once (for example, `brew install uv`), then launch **Play SLMChess.command**, or run:
+
+```sh
+/bin/zsh './Play SLMChess.command'
+```
+
+The launcher opens the board at `http://127.0.0.1:18765/`. This source setup needs internet for the first run to install dependencies. The [Mac app build script](macos/build-app.sh) can build the Finder app on Apple silicon with Apple Command Line Tools, `uv`, and `rsvg-convert`.
 
 ## Try it
 

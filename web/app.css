@@ -4,7 +4,8 @@
   --panel: #fff;
   --text: #20271c;
   --muted: #434e3b;
-  --accent: #456337;
+  --accent: var(--board-dark, #7c925d);
+  --accent-ink: color-mix(in srgb, var(--accent) 55%, var(--text));
   --error: #952b25;
   --serif: Baskerville, Georgia, "Times New Roman", serif;
   --icon-size: 1.25em;
@@ -20,7 +21,6 @@
   --panel: #212521;
   --text: #f4f3e8;
   --muted: #c2c9bc;
-  --accent: #d6e6b3;
   --error: #ffb2a3;
 }
 * { box-sizing: border-box; }
@@ -58,7 +58,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
   padding: .55em .8em;
   min-height: 40px;
 }
-.primary, #copy { color: var(--accent); }
+.primary, #copy { color: var(--accent-ink); }
 button svg, .field svg {
   flex: none;
   width: var(--icon-size);
@@ -86,7 +86,7 @@ button svg, .field svg {
     z-index: 1;
   }
 }
-:is(.icon-button, .on-replay, .history-move, .field select, .settings-button):hover:not(:disabled) { color: var(--accent); }
+:is(.icon-button, .on-replay, .history-move, .field select, .settings-button):hover:not(:disabled) { color: var(--accent-ink); }
 .icon-button:hover svg, .on-replay:hover:not(:disabled) svg { transform: scale(1.12); }
 .icon-button { width: 2.7em; height: 2.7em; min-width: 40px; padding: 0; }
 .icon-button svg { width: 1.4em; height: 1.4em; }
@@ -118,7 +118,7 @@ h1 { font-size: 3.125em; line-height: 1; }
 }
 .field > span { grid-column: 2; font-size: .875em; }
 .field > span:not(.sr-only) { margin-bottom: .22em; }
-.field > svg { grid-area: 2 / 1; align-self: center; color: var(--accent); }
+.field > svg { grid-area: 2 / 1; align-self: center; color: var(--accent-ink); }
 .field select {
   grid-area: 2 / 1 / 3 / -1;
   appearance: none;
@@ -134,7 +134,7 @@ h1 { font-size: 3.125em; line-height: 1; }
 .setup > .mode, .tier-fields .field { font-size: clamp(11.5px, 1.1vw, 1em); }
 .tier-fields .field { grid-template-columns: 1.05em max-content minmax(0, 1fr); align-items: center; column-gap: .24em; }
 .tier-fields .field > .tier-icon { grid-area: 1 / 1; width: 1.05em; height: 1.05em; }
-.tier-icon.engine-tier-icon, .engine-option-icon { color: var(--accent); }
+.tier-icon.engine-tier-icon, .engine-option-icon { color: var(--accent-ink); }
 #white-field .tier-icon { fill: white; stroke: #30392b; }
 #black-field .tier-icon { fill: #30392b; stroke: var(--text); }
 .tier-fields .field > span:not(.sr-only) {
@@ -257,7 +257,7 @@ h1 { font-size: 3.125em; line-height: 1; }
   font-size: max(11px, 1.8cqw);
   font-variant-numeric: tabular-nums;
 }
-#top-material { margin-block-start: .3em; }
+#top-material { margin-block-start: .3em; margin-block-end: 7px; }
 .material-row .piece {
   position: static;
   display: inline-grid;
@@ -274,7 +274,7 @@ h1 { font-size: 3.125em; line-height: 1; }
 .material-score { margin-inline-start: .25em; }
 .material-lead { margin-inline-start: .3em; font-weight: 650; }
 .board-frame { padding-bottom: calc(3.3% + 1px); }
-.board-stage { position: relative; --board-edge: #343a31; }
+.board-stage { position: relative; --board-edge: #343a31; --board-edge-width: 3px; }
 [data-theme="dark"] .board-stage { --board-edge: #e4dfce; }
 .position-evaluation {
   --evaluation-track-color: var(--board-light);
@@ -301,7 +301,7 @@ h1 { font-size: 3.125em; line-height: 1; }
   position: absolute;
   inset: 0;
   z-index: 1;
-  border: 2px solid var(--board-edge);
+  border: var(--board-edge-width) solid var(--board-edge);
   border-radius: inherit;
 }
 .evaluation-fill {
@@ -343,7 +343,7 @@ h1 { font-size: 3.125em; line-height: 1; }
   width: 100%;
   container-type: inline-size;
   isolation: isolate;
-  outline: 2px solid var(--board-edge);
+  outline: var(--board-edge-width) solid var(--board-edge);
   --board-corner: 8px;
   border-radius: var(--board-corner);
 }
@@ -413,7 +413,7 @@ h1 { font-size: 3.125em; line-height: 1; }
   border-radius: .2em;
 }
 .history-move:focus-visible { outline-offset: -2px; }
-.history-move[aria-current="step"] { position: relative; font-weight: 500; color: var(--accent); }
+.history-move[aria-current="step"] { position: relative; font-weight: 500; color: var(--accent-ink); }
 .history-move[aria-current="step"]::before {
   content: "";
   position: absolute;
@@ -486,11 +486,11 @@ dialog button { font-size: .86rem; }
 }
 #move-variety:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 #variety-value {
-  justify-self: stretch; color: var(--accent); font-size: .82rem; text-align: right;
+  justify-self: stretch; color: var(--accent-ink); font-size: .82rem; text-align: right;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 #variety-hint { color: var(--muted); font-size: .76rem; }
-#settings label:has(input:checked) { color: var(--accent); }
+#settings label:has(input:checked) { color: var(--accent-ink); }
 #settings :is(.piece-choice, .palette-choice):has(input:checked) span:last-child {
   text-decoration: underline;
   text-underline-offset: .28em;
@@ -560,7 +560,7 @@ dialog button { font-size: .86rem; }
   }
   .brand { min-height: 0; padding: 0; border: none; gap: .3em; }
   h1 { font-size: 2.5em; }
-  .setup-toggle { display: flex; color: var(--accent); }
+  .setup-toggle { display: flex; color: var(--accent-ink); }
   .setup-toggle[aria-expanded="false"] + .setup, .setup h2, .settings-button :is(span, .chevron) { display: none; }
   .settings-button { grid-area: 1 / 2; min-height: 40px; border: none; }
   .setup, .playback { grid-column: 1 / -1; padding: 0; }
@@ -650,7 +650,7 @@ dialog button { font-size: .86rem; }
   content: ""; width: .5em; height: .5em; border: 1px solid currentColor; border-radius: 50%;
 }
 .castle-row input:checked + span {
-  border-color: var(--accent); color: var(--accent);
+  border-color: var(--accent); color: var(--accent-ink);
   background: color-mix(in srgb, var(--accent) 13%, var(--panel));
 }
 .castle-row input:checked + span::before { background: currentColor; }
@@ -687,7 +687,7 @@ dialog button { font-size: .86rem; }
   width: 11px; height: 11px; border-radius: 50%; background: currentColor;
 }
 .lookahead-setting input:checked + .lookahead-switch {
-  border-color: var(--accent); color: var(--accent);
+  border-color: var(--accent); color: var(--accent-ink);
   background: color-mix(in srgb, var(--accent) 20%, var(--panel));
 }
 .lookahead-setting input:checked + .lookahead-switch::after { translate: 13px 0; }
