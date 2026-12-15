@@ -17,6 +17,22 @@ const settingsButton = el("open-settings");
 const setupToggle = el("setup-toggle");
 const variety = el("move-variety");
 const varietyKey = "slmchess-move-variety";
+const evaluationToggle = el("evaluation-toggle");
+const evaluationBar = el("position-evaluation");
+const evaluationScore = el("evaluation-score");
+const evaluationCache = new Map();
+const evaluationKey = "slmchess-evaluation";
+let evaluationPending = false;
+let evaluationWanted = null;
+let evaluationTimer = null;
+let evaluationError = null;
+let lastEvaluation = null;
+try { evaluationToggle.checked = localStorage.getItem(evaluationKey) === "on"; } catch {}
+evaluationToggle.addEventListener("change", () => {
+  try { localStorage.setItem(evaluationKey, evaluationToggle.checked ? "on" : "off"); } catch {}
+  evaluationError = null;
+  renderEvaluation();
+});
 const lookahead = el("tactical-lookahead");
 const lookaheadKey = "slmchess-tactical-lookahead";
 try { lookahead.checked = localStorage.getItem(lookaheadKey) !== "off"; } catch {}
@@ -469,7 +485,96 @@ function renderMaterial(position) {
   }
 }
 
+function setEvaluationLabel(label) {
+  if (evaluationScore.textContent === label) return;
+  const number = label.match(/^([+−]?\d+)\.(\d+)$/);
+  if (!number) {
+    evaluationScore.textContent = label;
+    return;
+  }
+  const whole = document.createElement("span");
+  whole.className = "evaluation-whole";
+  whole.textContent = number[1];
+  const fraction = document.createElement("span");
+  fraction.className = "evaluation-fraction";
+  fraction.textContent = number[2];
+  evaluationScore.replaceChildren(whole, ".", fraction);
+}
+
+function renderEvaluation() {
+  const shown = displayedPosition();
+  const engineAvailable = modelList.some(model => model.tier.startsWith("stockfish-") && model.available);
+  evaluationToggle.disabled = !engineAvailable;
+  el("evaluation-hint").textContent = engineAvailable
+    ? "Positive favors you, or White in a computer match."
+    : "Install local Stockfish to evaluate positions.";
+  evaluationBar.hidden = !engineAvailable || !evaluationToggle.checked || !shown || !!positionDraft;
+  if (evaluationBar.hidden) {
+    evaluationWanted = null;
+    clearTimeout(evaluationTimer);
+    evaluationTimer = null;
+    return;
+  }
+  const side = humanSide() || "white";
+  const sign = side === "white" ? 1 : -1;
+  const key = JSON.stringify([shown.initial_fen, shown.moves]);
+  const exact = shown.result ? {result:shown.result} : evaluationCache.get(key);
+  const canReuse = !exact && reviewPly === null && lastEvaluation?.fen === shown.initial_fen
+    && lastEvaluation.moves.length < shown.moves.length
+    && lastEvaluation.moves.every((move, i) => move === shown.moves[i]);
+  const value = exact || (canReuse ? lastEvaluation.value : null);
+  evaluationBar.classList.toggle("evaluation-updating", !!canReuse);
+  let label = evaluationError === key ? "–" : "…";
+  let share = 50;
+  if (value?.result) {
+    const balance = value.result === "1-0" ? sign : value.result === "0-1" ? -sign : 0;
+    label = balance > 0 ? "Win" : balance < 0 ? "Loss" : "Draw";
+    share = 50 + balance * 50;
+  } else if (Number.isInteger(value?.mate)) {
+    const mate = sign * value.mate;
+    label = (mate < 0 ? "−" : "") + "M" + Math.abs(mate);
+    share = mate < 0 ? 2 : 98;
+  } else if (Number.isFinite(value?.cp)) {
+    const pawns = Math.round(sign * value.cp / 10) / 10;
+    label = (pawns > 0 ? "+" : pawns < 0 ? "−" : "") + Math.abs(pawns).toFixed(1);
+    share = 50 + 48 * Math.tanh(sign * value.cp / 400);
+  }
+  evaluationBar.style.setProperty("--evaluation-share", share + "%");
+  setEvaluationLabel(label);
+  const hint = label === "…" ? "Evaluating" : label === "–" ? "Evaluation unavailable" : label;
+  evaluationBar.title = "Stockfish evaluation for " + titleCase(side) + ": " + hint
+    + (canReuse ? " (last evaluated position)" : "");
+  evaluationBar.setAttribute("aria-label", evaluationBar.title);
+  if (exact || evaluationError === key) {
+    evaluationWanted = null;
+    clearTimeout(evaluationTimer);
+    evaluationTimer = null;
+  } else {
+    evaluationWanted = {key, moves:shown.moves, fen:shown.initial_fen};
+    // Sample the latest position without postponing forever during fast play.
+    if (!evaluationPending && evaluationTimer === null) evaluationTimer = setTimeout(fetchEvaluation, 40);
+  }
+}
+async function fetchEvaluation() {
+  evaluationTimer = null;
+  if (evaluationPending || !evaluationWanted) return;
+  const target = evaluationWanted;
+  evaluationPending = true;
+  try {
+    const value = await request("evaluation", {moves:target.moves, fen:target.fen});
+    lastEvaluation = {...target, value};
+    evaluationCache.set(target.key, value);
+    if (evaluationCache.size > 256) evaluationCache.delete(evaluationCache.keys().next().value);
+  } catch {
+    evaluationError = target.key;
+  } finally {
+    evaluationPending = false;
+    renderEvaluation();
+  }
+}
+
 function renderBoard() {
+  renderEvaluation();
   const position = positionDraft ? {pieces: positionDraft.pieces, turn: positionDraft.turn === "w" ? "white" : "black"} : displayedPosition();
   renderMaterial(position);
   if (boardMotion && (boardMotion.after !== position || boardMotion.orientation !== orientation ||

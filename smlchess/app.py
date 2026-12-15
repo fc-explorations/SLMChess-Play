@@ -107,6 +107,7 @@ def create_app(directory=None):
     directory = Path(directory or os.environ.get("SLMCHESS_CHECKPOINTS", ROOT / "checkpoints")).resolve()
     model_lock = Lock()
     stockfish_lock = Lock()
+    evaluation_lock = Lock()
 
     @lru_cache(maxsize=12)
     def model_for(path, modified_time):
@@ -160,6 +161,28 @@ def create_app(directory=None):
             return jsonify(state(board, san))
         except ValueError as error:
             return jsonify(detail=str(error)), 400
+
+    @app.post("/api/evaluation")
+    def evaluation():
+        try:
+            _, (board, _) = request_state()
+        except ValueError as error:
+            return jsonify(detail=str(error)), 400
+        outcome = board.outcome()
+        if outcome is not None:
+            return jsonify(cp=None, mate=None, result=outcome.result())
+        path = stockfish_local.executable()
+        if not path:
+            return jsonify(detail="Install Stockfish to evaluate positions."), 503
+        if not evaluation_lock.acquire(blocking=False):
+            return jsonify(detail="Stockfish is already evaluating a position."), 429
+        try:
+            return jsonify(stockfish_local.evaluate(path, board))
+        except (OSError, TimeoutError, KeyError, chess.engine.EngineError):
+            app.logger.warning("Local Stockfish evaluation unavailable", exc_info=True)
+            return jsonify(detail="Stockfish could not evaluate this position."), 503
+        finally:
+            evaluation_lock.release()
 
     @app.post("/api/play")
     def play():

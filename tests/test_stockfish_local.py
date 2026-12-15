@@ -36,3 +36,20 @@ class StockfishLocalTest(unittest.TestCase):
             self.assertEqual(result.get_json()["moves"], ["e2e4", "e7e5"])
             self.assertEqual(choose.call_args.args[2], 0)
             self.assertEqual(result.get_json()["engine"], "Stockfish test")
+
+    def test_evaluation_keeps_white_point_of_view_and_keeps_board(self):
+        with (patch.object(stockfish_local, "executable", return_value="/installed/stockfish"),
+              patch.object(stockfish_local, "evaluate", return_value={"cp": -115, "mate": None}) as evaluate):
+            result = self.api.post("/api/evaluation", json={"moves": ["e2e4"]})
+            self.assertEqual(result.get_json(), {"cp": -115, "mate": None})
+            self.assertEqual([m.uci() for m in evaluate.call_args.args[1].move_stack], ["e2e4"])
+
+    def test_finished_game_does_not_start_stockfish(self):
+        with patch.object(stockfish_local, "evaluate") as evaluate:
+            reply = self.api.post("/api/evaluation", json={"moves": ["f2f3", "e7e5", "g2g4", "d8h4"]})
+            self.assertEqual(reply.get_json(), {"cp": None, "mate": None, "result": "0-1"})
+            evaluate.assert_not_called()
+
+    def test_evaluation_reports_missing_engine(self):
+        with patch.object(stockfish_local, "executable", return_value=None):
+            self.assertEqual(self.api.post("/api/evaluation", json={}).status_code, 503)

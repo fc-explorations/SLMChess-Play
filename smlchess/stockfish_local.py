@@ -29,3 +29,12 @@ def choose(path, board, skill):
         result = engine.play(board, chess.engine.Limit(nodes=NODE_BUDGET),
                              options={"Skill Level": skill, "Threads": 1, "Hash": 16})
         return result.move, engine.id.get("name", "Stockfish")
+
+
+def evaluate(path, board):
+    """Return a fixed-budget analysis from White's point of view."""
+    with chess.engine.SimpleEngine.popen_uci([path], timeout=5.0) as engine:
+        result = engine.analyse(board, chess.engine.Limit(nodes=16_000),
+                                options={"Skill Level": 20, "Threads": 1, "Hash": 16})
+        value = result["score"].white()
+        return {"cp": value.score(), "mate": value.mate()}

@@ -49,6 +49,10 @@ Choose **Stockfish Easy**, **Stockfish Medium**, or **Stockfish Strong** in eith
 
 Stockfish runs locally and is not bundled in the ZIP. If you use a separate installation, set `SLMCHESS_STOCKFISH` to the path of the executable before launching. For comparisons, keep the Stockfish version and preset fixed, and swap colors over the same positions.
 
+### Evaluation bar
+
+With Stockfish installed, turn on **Settings → Evaluation bar** to see its position score beside the board. The bar matches the board palette and works during play and replay. Positive values favor your side, or White in **Model vs. model**; `M3` means mate in three and `−M3` means the opponent has mate in three. Analysis is separate from both players and doesn’t change their moves. The bar is off by default.
+
 ## What’s included
 
 The download contains the player and nine trained checkpoints in [`checkpoints/`](checkpoints/), alongside the launcher. That folder also holds the routing settings and [SHA-256 checksums](checkpoints/MANIFEST.json). The models learned from [Lichess rated game exports](https://database.lichess.org/); the game archives, training scripts, and notebooks aren’t part of the public player. [Artwork credits and licenses](web/pieces/ATTRIBUTION.md) are included.

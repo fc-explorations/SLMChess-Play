@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f6f7f3">
   <title>SLMChess · Play</title>
   <script>try { if (localStorage.getItem("slmchess-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-  <link rel="stylesheet" href="/app.css?v=0.1.30">
-  <script src="/app.js?v=0.1.30" defer></script>
+  <link rel="stylesheet" href="/app.css?v=0.1.37">
+  <script src="/app.js?v=0.1.37" defer></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -125,7 +125,15 @@
         <div class="seat top" id="top-seat" hidden></div>
       </div>
       <div class="material-row" id="top-material" role="group"></div>
-      <div class="board-frame"><div class="board" id="board" role="group" aria-label="Chess squares"></div></div>
+      <div class="board-frame">
+        <div class="board-stage">
+          <div class="position-evaluation" id="position-evaluation" role="img" hidden>
+            <div class="evaluation-track" aria-hidden="true"><div class="evaluation-fill"></div></div>
+            <span class="evaluation-score" id="evaluation-score" aria-hidden="true">…</span>
+          </div>
+          <div class="board" id="board" role="group" aria-label="Chess squares"></div>
+        </div>
+      </div>
       <div class="material-row" id="bottom-material" role="group"></div>
       <div class="board-footer">
         <div class="board-bottom-row">
@@ -219,6 +227,15 @@
         <span class="lookahead-state" aria-hidden="true"><span class="lookahead-on">On</span><span class="lookahead-off">Off</span></span>
       </label>
       <small id="lookahead-hint">Checks replies for mate and material loss before choosing.</small>
+    </div>
+    <div class="lookahead-group">
+      <label class="lookahead-setting">
+        <span class="settings-caption">Evaluation bar</span>
+        <input type="checkbox" id="evaluation-toggle" role="switch" aria-describedby="evaluation-hint">
+        <span class="lookahead-switch" aria-hidden="true"></span>
+        <span class="lookahead-state" aria-hidden="true"><span class="lookahead-on">On</span><span class="lookahead-off">Off</span></span>
+      </label>
+      <small id="evaluation-hint">Positive favors you, or White in a computer match.</small>
     </div>
     <hr class="settings-divider">
     <label class="lookahead-setting theme-setting">
