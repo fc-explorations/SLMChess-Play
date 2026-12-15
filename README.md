@@ -62,7 +62,7 @@ When running from source rather than using the Mac app, an installed Stockfish c
 
 ### Evaluation bar
 
-Turn on **Settings → Evaluation bar** to see its position score beside the board. The fill starts at your end of the board (White’s in **Model vs. model**) and uses the light square color for White or the dark square color for Black. The bar works during play and replay. Positive values favor your side, or White in **Model vs. model**; `M3` means mate in three and `−M3` means the opponent has mate in three. Analysis is separate from both players and doesn’t change their moves. The bar is off by default.
+Turn on **Settings → Evaluation bar** to see its position score beside the board. The fill starts at your end of the board (White’s in **Model vs. model**) and uses the light square color for White or the dark square color for Black. The bar works during play and replay. The number always uses White’s perspective: positive favors White and negative favors Black. `M3` means White can mate in three; `−M3` means Black can mate in three. Analysis is separate from both players and doesn’t change their moves. The bar is off by default.
 
 ## License
 

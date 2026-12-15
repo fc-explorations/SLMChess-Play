@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f6f7f3">
   <title>SLMChess · Play</title>
   <script>try { if (localStorage.getItem("slmchess-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-  <link rel="stylesheet" href="/app.css?v=0.1.63">
-  <script src="/app.js?v=0.1.63" defer></script>
+  <link rel="stylesheet" href="/app.css?v=0.1.64">
+  <script src="/app.js?v=0.1.64" defer></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -247,7 +247,7 @@
         <span class="lookahead-switch" aria-hidden="true"></span>
         <span class="lookahead-state" aria-hidden="true"><span class="lookahead-on">On</span><span class="lookahead-off">Off</span></span>
       </label>
-      <small id="evaluation-hint">Positive favors you, or White in a computer match.</small>
+      <small id="evaluation-hint">Positive favors White; negative favors Black.</small>
     </div>
     <hr class="settings-divider">
     <label class="lookahead-setting theme-setting">

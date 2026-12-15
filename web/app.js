@@ -508,7 +508,7 @@ function renderEvaluation() {
   const engineAvailable = modelList.some(model => model.tier.startsWith("stockfish-") && model.available);
   evaluationToggle.disabled = !engineAvailable;
   el("evaluation-hint").textContent = engineAvailable
-    ? "Positive favors you, or White in a computer match."
+    ? "Positive favors White; negative favors Black."
     : "Install local Stockfish to evaluate positions.";
   evaluationBar.hidden = !engineAvailable || !evaluationToggle.checked || !shown || !!positionDraft;
   if (evaluationBar.hidden) {
@@ -520,7 +520,8 @@ function renderEvaluation() {
   const side = humanSide() || "white";
   evaluationBar.dataset.player = side;
   evaluationBar.dataset.origin = side === orientation ? "bottom" : "top";
-  const sign = side === "white" ? 1 : -1;
+  // Only the fill follows the player; the engine score is already White-relative.
+  const playerSign = side === "white" ? 1 : -1;
   const key = JSON.stringify([shown.initial_fen, shown.moves]);
   const exact = shown.result ? {result:shown.result} : evaluationCache.get(key);
   const canReuse = !exact && reviewPly === null && lastEvaluation?.fen === shown.initial_fen
@@ -531,22 +532,22 @@ function renderEvaluation() {
   let label = evaluationError === key ? "–" : "…";
   let share = 50;
   if (value?.result) {
-    const balance = value.result === "1-0" ? sign : value.result === "0-1" ? -sign : 0;
+    const balance = value.result === "1-0" ? playerSign : value.result === "0-1" ? -playerSign : 0;
     label = balance > 0 ? "Win" : balance < 0 ? "Loss" : "Draw";
     share = 50 + balance * 50;
   } else if (Number.isInteger(value?.mate)) {
-    const mate = sign * value.mate;
+    const mate = value.mate;
     label = (mate < 0 ? "−" : "") + "M" + Math.abs(mate);
-    share = mate < 0 ? 2 : 98;
+    share = playerSign * mate < 0 ? 2 : 98;
   } else if (Number.isFinite(value?.cp)) {
-    const pawns = Math.round(sign * value.cp / 10) / 10;
+    const pawns = Math.sign(value.cp) * Math.round(Math.abs(value.cp) / 10) / 10;
     label = (pawns > 0 ? "+" : pawns < 0 ? "−" : "") + Math.abs(pawns).toFixed(1);
-    share = 50 + 48 * Math.tanh(sign * value.cp / 400);
+    share = 50 + 48 * Math.tanh(playerSign * value.cp / 400);
   }
   evaluationBar.style.setProperty("--evaluation-share", share + "%");
   setEvaluationLabel(label);
   const hint = label === "…" ? "Evaluating" : label === "–" ? "Evaluation unavailable" : label;
-  evaluationBar.title = "Stockfish evaluation for " + titleCase(side) + ": " + hint
+  evaluationBar.title = (value?.result ? "Game result for " + titleCase(side) : "Stockfish evaluation (White’s perspective)") + ": " + hint
     + (canReuse ? " (last evaluated position)" : "");
   evaluationBar.setAttribute("aria-label", evaluationBar.title);
   if (exact || evaluationError === key) {
