@@ -1,0 +1,51 @@
+{
+  "runtime_bundle_version": "0.1.27",
+  "training_data": "Lichess rated game exports (https://database.lichess.org/); no training games included",
+  "checkpoints": {
+    "medium-endgame.pt": {
+      "bytes": 11293481,
+      "sha256": "7c7cb8a6e8e79681c5f00589b5846f6549092269ba22552b4db2e005a43c3753"
+    },
+    "medium-opening.pt": {
+      "bytes": 11293481,
+      "sha256": "f2d18d5411379b362345c41602834e7d76214aed293f4d8d95b26f0c5d3d2218"
+    },
+    "medium.pt": {
+      "bytes": 16160129,
+      "sha256": "6c01f7a71ee7e79df84900dc21c001e5cf81da8086cd9cb77800237df4c4e095"
+    },
+    "phase-routing.json": {
+      "bytes": 436,
+      "sha256": "66a4a77f7e6e4e64da7f6c12802656f9c7da1890c2182663564385911b640526"
+    },
+    "strong-endgame.pt": {
+      "bytes": 11293481,
+      "sha256": "474a49fbd7ae0bc6b143b07c94fec8d4b075e28bc4e15a6cef1a4959077283fc"
+    },
+    "strong-opening.pt": {
+      "bytes": 11293481,
+      "sha256": "8c4b9fdc0eb2469809a8d40f2d837d6dab6f6bfc309f52184f61b825697aa419"
+    },
+    "strong.pt": {
+      "bytes": 11286137,
+      "sha256": "80f3ad9559cc55a3577f1d9236a375dfac018a61dc9b7b32b5fd363954038ef7"
+    },
+    "summary.json": {
+      "bytes": 237,
+      "sha256": "b2e2b297d7197c282175bc5cc32e3e54dc2eaf018955532f3a22f0a11debdd7e"
+    },
+    "weak-endgame.pt": {
+      "bytes": 11293213,
+      "sha256": "5f4e7b45342dd76be42d4506760897d3f01e8f7a863ece0ef90aa6d3451fc086"
+    },
+    "weak-opening.pt": {
+      "bytes": 11293213,
+      "sha256": "bdd8f5bec02e57138315a5114572e64fd62226341acdbf940f18d26c032815a1"
+    },
+    "weak.pt": {
+      "bytes": 11284077,
+      "sha256": "f927cebfffbeea60fca1f693bf30c0f4147b0988a203cf150becba4a9bfab900"
+    }
+  },
+  "weights_unchanged_since": "0.1.19"
+}

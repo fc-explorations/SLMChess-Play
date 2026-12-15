@@ -1,4 +1,16 @@
 .venv/
-checkpoints/
+checkpoints/*
+!checkpoints/MANIFEST.json
+!checkpoints/phase-routing.json
+!checkpoints/summary.json
+!checkpoints/medium-endgame.pt
+!checkpoints/medium-opening.pt
+!checkpoints/medium.pt
+!checkpoints/strong-endgame.pt
+!checkpoints/strong-opening.pt
+!checkpoints/strong.pt
+!checkpoints/weak-endgame.pt
+!checkpoints/weak-opening.pt
+!checkpoints/weak.pt
 __pycache__/
 .DS_Store

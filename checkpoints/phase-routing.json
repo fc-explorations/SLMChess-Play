@@ -1,0 +1,17 @@
+{
+  "weak": {
+    "opening": 8,
+    "endgame": 5,
+    "baseline_sha256": "f927cebfffbeea60fca1f693bf30c0f4147b0988a203cf150becba4a9bfab900"
+  },
+  "medium": {
+    "opening": 8,
+    "endgame": 5,
+    "baseline_sha256": "6c01f7a71ee7e79df84900dc21c001e5cf81da8086cd9cb77800237df4c4e095"
+  },
+  "strong": {
+    "opening": 8,
+    "endgame": 5,
+    "baseline_sha256": "80f3ad9559cc55a3577f1d9236a375dfac018a61dc9b7b32b5fd363954038ef7"
+  }
+}
