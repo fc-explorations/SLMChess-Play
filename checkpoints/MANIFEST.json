@@ -1,5 +1,5 @@
 {
-  "runtime_bundle_version": "0.1.37",
+  "runtime_bundle_version": "0.1.51",
   "training_data": "Lichess rated game exports (https://database.lichess.org/); no training games included",
   "checkpoints": {
     "medium-endgame.pt": {

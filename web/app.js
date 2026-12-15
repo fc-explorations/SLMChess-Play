@@ -47,6 +47,8 @@ try {
 } catch {}
 function showVariety() {
   el("variety-value").value = variety.value;
+  const progress = (Number(variety.value) - Number(variety.min)) / (Number(variety.max) - Number(variety.min));
+  variety.style.setProperty("--variety-progress", String(progress));
 }
 showVariety();
 variety.addEventListener("input", () => {
