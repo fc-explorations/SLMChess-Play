@@ -285,7 +285,7 @@ h1 { font-size: 3.125em; line-height: 1; }
   color: var(--muted);
   pointer-events: none;
 }
-[data-theme="dark"] .position-evaluation {
+.position-evaluation[data-player="white"] {
   --evaluation-track-color: var(--board-dark);
   --evaluation-fill-color: var(--board-light);
 }
@@ -311,6 +311,9 @@ h1 { font-size: 3.125em; line-height: 1; }
   background: var(--evaluation-fill-color);
   border-radius: inherit;
   transition: height .18s ease;
+}
+.position-evaluation[data-origin="top"] .evaluation-fill {
+  inset: 0 0 auto;
 }
 .evaluation-score {
   position: absolute;

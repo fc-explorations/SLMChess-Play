@@ -518,6 +518,8 @@ function renderEvaluation() {
     return;
   }
   const side = humanSide() || "white";
+  evaluationBar.dataset.player = side;
+  evaluationBar.dataset.origin = side === orientation ? "bottom" : "top";
   const sign = side === "white" ? 1 : -1;
   const key = JSON.stringify([shown.initial_fen, shown.moves]);
   const exact = shown.result ? {result:shown.result} : evaluationCache.get(key);
