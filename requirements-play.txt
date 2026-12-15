@@ -1,0 +1,5 @@
+# Runtime only. For training and notebooks, use requirements.txt.
+flask==3.1.3
+numpy==2.2.6
+python-chess==1.999
+torch==2.14.1
