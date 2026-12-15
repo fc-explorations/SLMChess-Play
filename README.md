@@ -11,6 +11,8 @@
 
 **What happens when you teach a small model to predict the next chess move from human games?** SLMChess lets you play the answer on your Mac. Pick a training level, set up a position, or let two models play each other. Everything runs locally after setup.
 
+Inspired by David Louapre’s [*Learning to pretrain with chess, part 1*](https://huggingface.co/spaces/dlouapre/pretraining-1-first-model), which treats chess moves as a language-modeling task.
+
 [Download for Apple silicon](https://github.com/fc-explorations/SLMChess-Play/releases/latest) · [Quick start](#quick-start) · [How the player chooses a move](#how-the-player-chooses-a-move)
 
 ## The idea
