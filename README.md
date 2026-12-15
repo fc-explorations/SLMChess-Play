@@ -1,26 +1,44 @@
 # SLMChess Play
 
-Play chess against three trained small language models on your Mac.
+**What happens when you teach a small model to predict the next chess move from human games?** SLMChess lets you play the answer on your Mac. Pick a training level, set up a position, or let two models play each other. Everything runs locally after setup.
 
-## Download and play on Mac
+[Download for Apple silicon](https://github.com/fc-explorations/SLMChess-Play/releases/latest) · [Quick start](#quick-start) · [How the player chooses a move](#how-the-player-chooses-a-move)
 
-Use an **Apple silicon Mac** and a current browser. The first launch needs internet to install Python and the playback dependencies; after that, the game and all inference run locally. No chess dataset, training, engine service, or API key is needed. Intel Macs are not supported by this prebuilt setup.
+## The idea
 
-1. Download the [latest Mac ZIP](https://github.com/fc-explorations/SLMChess-Play/releases/latest) under Assets. No GitHub sign-in is required. Or clone this repository or choose **Code → Download ZIP**: both include the nine trained checkpoints on the default branch.
-2. Unzip it into a regular local folder. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once if needed (with Homebrew: `brew install uv`).
-3. Open **Play SLMChess.command** from the unzipped folder, or run the following from that folder in Terminal:
+A chess game can be read as a sequence, with each move like the next token in a sentence. SLMChess learns from the moves people actually played. Given the board and recent moves, it predicts what a player from its training games might play next. The aim is to explore what a small model can learn from examples of human play, including the mistakes people make.
+
+**Weak**, **Medium**, and **Strong** learn from different groups of rated Lichess players. Each level has checkpoints for the opening, general play, and the endgame, so the app can use a model suited to the phase. The Elo ranges describe players in the training data. They aren’t measured ratings for the models.
+
+## How the player chooses a move
+
+1. **The model proposes.** It scores possible moves from the current board and recent move history. The chess rules determine which of those moves are legal.
+2. **An optional tactical check looks at the reply.** With **Tactical lookahead** on, the app checks the opponent’s immediate replies to promising moves. It takes mate in one when available, avoids giving it away when possible, and discounts moves that lose material after accounting for a simple recapture.
+3. **Move variety controls how predictable the choice is.** At 1 the app takes its top choice. Higher settings let it sample from more candidates.
+
+Lookahead is on by default. It runs after the model scores the moves, so you can turn it off in **Settings** and compare the same checkpoint with and without the check. It’s a short tactical check, not a deep search: it can still miss a quiet threat or a combination several moves away. See [the tactical lookahead details](docs/tactical-lookahead.md).
+
+## Quick start
+
+1. On an **Apple silicon Mac**, download the Mac ZIP from [the latest release](https://github.com/fc-explorations/SLMChess-Play/releases/latest) and unzip it. You can also clone this repository or choose **Code → Download ZIP**. All three include the same nine trained models; no sign-in or separate weight download is required.
+2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if you don’t already have it (with Homebrew: `brew install uv`).
+3. Open **Play SLMChess.command**, or run this from the app folder:
 
    ```sh
    /bin/zsh './Play SLMChess.command'
    ```
 
-4. The launcher opens [the local chessboard](http://127.0.0.1:18765/). Pick **Play White**, **Play Black**, or **Model vs. model**, then select **New game**. Leave the launcher’s Terminal window open while playing. Press Control-C in that window to stop the local server.
+4. The launcher opens [the board in your browser](http://127.0.0.1:18765/). Choose **Play White**, **Play Black**, or **Model vs. model**, then click **New game**. Leave the launcher’s Terminal window open while you play. Press Control-C there to stop it.
 
-The repository and Mac ZIP both contain the app and nine checkpoints: opening, general, and endgame for **Weak**, **Medium**, and **Strong**. Keep `checkpoints/` beside the launcher; it also contains routing settings and a SHA-256 manifest. The Elo ranges describe training players, not independently measured engine ratings. The weights were trained from [Lichess rated game exports](https://database.lichess.org/); those exports are CC0 and are not bundled.
+The first launch needs internet to install Python and its dependencies. After that, play is local and does not need an API key, an engine service, or a connection. The bundled setup targets Apple silicon, not Intel Macs.
 
-**Tactical lookahead** is on by default. It checks immediate replies before the model plays, avoids checkmate in one when possible, and reduces the odds of moves that drop material. Turn it off in **Settings** to play with the original model policy. See [how tactical lookahead works](docs/tactical-lookahead.md).
+## Try it
 
-If you are upgrading, stop the previous player before starting the new one. If port 18765 is already occupied, start with `SLMCHESS_PORT=18766 /bin/zsh './Play SLMChess.command'` and use the URL printed in Terminal. Use Chrome for the styled model dropdowns.
+- **Same position, two settings.** Open **Set up position**, place pieces or paste a FEN, and start from there. Try the same position with tactical lookahead on and off. Set **Move variety** to 1 if you want to isolate the effect of the tactical check.
+- **Model vs. model.** Pick the levels for both sides and use **Auto-play** to watch them. Use **Replay** to step through the game or **Copy PGN** to take it to another chess app.
 
+## What’s included
 
-Artwork credits and licenses are in [web/pieces/ATTRIBUTION.md](web/pieces/ATTRIBUTION.md).
+The download contains the player and nine trained checkpoints in [`checkpoints/`](checkpoints/), alongside the launcher. That folder also holds the routing settings and [SHA-256 checksums](checkpoints/MANIFEST.json). The models learned from [Lichess rated game exports](https://database.lichess.org/); the game archives, training scripts, and notebooks aren’t part of the public player. [Artwork credits and licenses](web/pieces/ATTRIBUTION.md) are included.
+
+If you’re upgrading, stop the previous player first. If port 18765 is busy, run `SLMCHESS_PORT=18766 /bin/zsh './Play SLMChess.command'` and use the URL printed in Terminal.
