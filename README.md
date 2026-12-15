@@ -8,7 +8,7 @@
 
 A chess game can be read as a sequence, with each move like the next token in a sentence. SLMChess learns from the moves people actually played. Given the board and recent moves, it predicts what a player from its training games might play next. The aim is to explore what a small model can learn from examples of human play, including the mistakes people make.
 
-**Weak**, **Medium**, and **Strong** learn from different groups of rated Lichess players. Each level has checkpoints for the opening, general play, and the endgame, so the app can use a model suited to the phase. The Elo ranges describe players in the training data. They aren’t measured ratings for the models.
+**SLM Easy**, **SLM Medium**, and **SLM Strong** learn from different groups of rated Lichess players. Each level has checkpoints for the opening, general play, and the endgame, so the app can use a model suited to the phase. The Elo ranges describe players in the training data. They aren’t measured ratings for the models.
 
 ## How the player chooses a move
 
@@ -36,6 +36,18 @@ The first launch needs internet to install Python and its dependencies. After th
 
 - **Same position, two settings.** Open **Set up position**, place pieces or paste a FEN, and start from there. Try the same position with tactical lookahead on and off. Set **Move variety** to 1 if you want to isolate the effect of the tactical check.
 - **Model vs. model.** Pick the levels for both sides and use **Auto-play** to watch them. Use **Replay** to step through the game or **Copy PGN** to take it to another chess app.
+
+## Optional: play against Stockfish
+
+The nine SLM models work out of the box. To add the local Stockfish opponent, install it once with Homebrew and reload the board:
+
+```sh
+brew install stockfish
+```
+
+Choose **Stockfish Easy**, **Stockfish Medium**, or **Stockfish Strong** in either player menu. Easy uses Stockfish’s lowest built-in skill (0); Medium uses 5 and Strong uses 20. These are skill settings, not Elo ratings. All three use a fixed 12,000-node budget per move. SLM’s **Tactical lookahead** and **Move variety** do not change Stockfish’s play.
+
+Stockfish runs locally and is not bundled in the ZIP. If you use a separate installation, set `SLMCHESS_STOCKFISH` to the path of the executable before launching. For comparisons, keep the Stockfish version and preset fixed, and swap colors over the same positions.
 
 ## What’s included
 

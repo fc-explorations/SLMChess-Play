@@ -7,9 +7,11 @@ from pickle import UnpicklingError
 from threading import Lock
 
 import chess
+import chess.engine
 from flask import Flask, jsonify, request, send_from_directory
 import torch
 
+from . import stockfish_local
 from .model import choose_move, load_checkpoint
 from .lookahead import PIECE_POINTS
 from .chess_phase import config as phase_config, routed_checkpoint
@@ -104,6 +106,7 @@ def create_app(directory=None):
     app.config["MAX_CONTENT_LENGTH"] = 48 * 1024
     directory = Path(directory or os.environ.get("SLMCHESS_CHECKPOINTS", ROOT / "checkpoints")).resolve()
     model_lock = Lock()
+    stockfish_lock = Lock()
 
     @lru_cache(maxsize=12)
     def model_for(path, modified_time):
@@ -134,11 +137,15 @@ def create_app(directory=None):
             bands = json.loads(summary_path.read_text()).get("tiers", {})
         except (OSError, ValueError):
             bands = {}
-        return jsonify(models=[
+        rows = [
             {"tier": tier, "label": label, "available": (directory / f"{tier}.pt").is_file(),
              "band": bands.get(tier, {}).get("band")}
             for tier, label in TIERS.items()
-        ])
+        ]
+        installed = stockfish_local.executable() is not None
+        rows.extend({"tier": key, "label": name, "available": installed}
+                    for key, (name, _) in stockfish_local.PRESETS.items())
+        return jsonify(models=rows)
 
     def request_state():
         payload = request.get_json(silent=True)
@@ -161,8 +168,26 @@ def create_app(directory=None):
         except ValueError as error:
             return jsonify(detail=str(error)), 400
         tier = payload.get("tier")
+        if isinstance(tier, str) and tier in stockfish_local.PRESETS:
+            _, skill = stockfish_local.PRESETS[tier]
+            if board.is_game_over() or len(board.move_stack) >= MAX_PLIES:
+                return jsonify(state(board, san))
+            path = stockfish_local.executable()
+            if not path:
+                return jsonify(detail="Local Stockfish is unavailable. Install it and reload the board."), 503
+            try:
+                with stockfish_lock:
+                    move, name = stockfish_local.choose(path, board, skill)
+            except (OSError, TimeoutError, chess.engine.EngineError):
+                app.logger.exception("Local Stockfish could not complete a move")
+                return jsonify(detail="Local Stockfish could not complete the move."), 503
+            if move is None or move not in board.legal_moves:
+                return jsonify(detail="Stockfish did not return a legal move"), 500
+            san.append(board.san(move))
+            board.push(move)
+            return jsonify({**state(board, san), "engine": name, "stockfish_skill": skill})
         if not isinstance(tier, str) or tier not in TIERS:
-            return jsonify(detail="Choose weak, medium, or strong"), 400
+            return jsonify(detail="Choose Weak, Medium, Strong, or Stockfish"), 400
         top_k = payload.get("top_k", 1)
         if type(top_k) is not int or not 1 <= top_k <= MAX_TOP_K:
             return jsonify(detail=f"Choose a whole number from 1 to {MAX_TOP_K} for move variety"), 400

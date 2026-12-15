@@ -89,7 +89,7 @@ settings.addEventListener("change", event => {
 });
 
 const tiers = ["weak", "medium", "strong"];
-const tierName = tier => ({weak:"Weak", medium:"Medium", strong:"Strong"})[tier] || "computer";
+const tierName = tier => ({weak:"Easy", medium:"Medium", strong:"Strong"})[tier] || modelList.find(model => model.tier === tier)?.label || "computer";
 const titleCase = value => value.charAt(0).toUpperCase() + value.slice(1);
 const pieceNames = {K:"king", Q:"queen", R:"rook", B:"bishop", N:"knight", P:"pawn"};
 const opposite = side => side === "white" ? "black" : "white";
@@ -232,48 +232,85 @@ async function request(endpoint, data) {
   return result;
 }
 
+const opponentIcons = {
+  weak:"#pawn-icon", medium:"#bishop-icon", strong:"#queen-icon",
+  "stockfish-easy":"#stockfish-easy-icon",
+  "stockfish-medium":"#stockfish-medium-icon",
+  "stockfish-strong":"#stockfish-strong-icon",
+};
+
+function opponentOptionIcon(tier) {
+  const ns = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(ns, "svg");
+  icon.setAttribute("class", "opponent-option-icon" + (tier.startsWith("stockfish-") ? " engine-option-icon" : ""));
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(ns, "use");
+  use.setAttribute("href", opponentIcons[tier]);
+  icon.append(use);
+  return icon;
+}
+
+function opponentOption(tier, family, difficulty, band, enabled, fallback = "") {
+  const fullLabel = [family, difficulty, band ? `Elo ${band[0]} – ${band[1]}` : "", fallback].filter(Boolean).join(" ");
+  const option = new Option(fullLabel, tier);
+  option.disabled = !enabled;
+  const familyLabel = document.createElement("span");
+  familyLabel.className = "opponent-family" + (family === "SLM" ? " opponent-family-slm" : "");
+  familyLabel.textContent = family;
+  const skill = document.createElement("span");
+  skill.className = "model-name";
+  skill.textContent = difficulty + (fallback ? " " + fallback : "");
+  option.replaceChildren(opponentOptionIcon(tier), familyLabel, " ", skill);
+  option.className = "opponent-row";
+  if (band) {
+    const range = document.createElement("span");
+    range.className = "model-elo";
+    range.title = "Training-player Elo range, not a measured model rating";
+    for (const [part, value] of [["label", "Elo"], ["min", band[0]], ["dash", "–"], ["max", band[1]]]) {
+      const entry = document.createElement("span");
+      entry.className = "model-elo-" + part;
+      entry.textContent = value;
+      range.append(entry, " ");
+    }
+    option.append(" ", range);
+  }
+  return option;
+}
+
 function modelsForSettings(select, preferred) {
   const previous = select.value || preferred;
   const byTier = new Map(modelList.map(model => [model.tier, model]));
-  for (const option of [...select.options]) option.remove();
-  if (!modelList.some(model => model.available)) {
-    const empty = new Option("No trained models", "");
-    empty.disabled = true;
-    select.add(empty);
-  }
+  for (const option of select.querySelectorAll("option, hr")) option.remove();
   for (const tier of tiers) {
     const model = byTier.get(tier);
     const band = model?.available && Array.isArray(model.band) && model.band.length === 2 ? model.band : null;
-    const label = (model?.label || tierName(tier)) + (model?.available ? "" : " (not trained)");
-    const option = new Option(label, tier);
-    if (band) {
-      const name = document.createElement("span");
-      name.className = "model-name";
-      name.textContent = label;
-      const range = document.createElement("span");
-      range.className = "model-elo";
-      range.title = "Training-player Elo range, not a measured model rating";
-      for (const [part, value] of [["label", "Elo"], ["min", band[0]], ["dash", "–"], ["max", band[1]]]) {
-        const entry = document.createElement("span");
-        entry.className = "model-elo-" + part;
-        entry.textContent = value;
-        range.append(entry);
-        if (part === "label") range.append(" ");
+    const difficulty = {weak:"Easy", medium:"Medium", strong:"Strong"}[tier];
+    select.add(opponentOption(tier, "SLM", difficulty, band, !!model?.available, model?.available ? "" : "(not trained)"));
+  }
+  const engineOptions = modelList.filter(model => model.tier.startsWith("stockfish-"));
+  if (engineOptions.length) {
+    select.append(document.createElement("hr"));
+    if (engineOptions.some(model => model.available)) {
+      for (const model of engineOptions) {
+        const difficulty = model.label.slice("Stockfish ".length);
+        select.add(opponentOption(model.tier, "Stockfish", difficulty, null, !!model.available));
       }
-      option.replaceChildren(name, " ", range);
+    } else {
+      const option = new Option("Stockfish (not installed)", "");
+      option.disabled = true;
+      select.add(option);
     }
-    option.disabled = !model?.available;
-    select.add(option);
   }
   if (byTier.get(previous)?.available) select.value = previous;
   else select.value = modelList.find(model => model.available)?.tier || "";
 }
 function renderTierIcons() {
-  const icons = {weak:"#pawn-icon", medium:"#bishop-icon", strong:"#queen-icon"};
   for (const select of [whiteSelect, blackSelect]) {
     const icon = select.closest(".field").querySelector(".tier-icon");
-    icon.hidden = !icons[select.value];
-    icon.querySelector("use").setAttribute("href", icons[select.value] || "");
+    icon.hidden = !opponentIcons[select.value];
+    icon.classList.toggle("engine-tier-icon", select.value.startsWith("stockfish-"));
+    icon.querySelector("use").setAttribute("href", opponentIcons[select.value] || "");
   }
 }
 function renderSettings() {
@@ -446,7 +483,7 @@ function renderBoard() {
     const dot = document.createElement("span");
     dot.className = "seat-dot " + side;
     dot.setAttribute("aria-hidden","true");
-    const player = side === humanSide() ? "You" : game?.[side] ? tierName(game[side]) + " model" : "No model";
+    const player = side === humanSide() ? "You" : game?.[side] ? tierName(game[side]) + (game[side].startsWith("stockfish-") ? "" : " model") : "No model";
     const label = document.createElement("span");
     label.className = "seat-label";
     label.textContent = titleCase(side) + " · " + player;

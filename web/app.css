@@ -134,6 +134,7 @@ h1 { font-size: 3.125em; line-height: 1; }
 .setup > .mode, .tier-fields .field { font-size: clamp(11.5px, 1.1vw, 1em); }
 .tier-fields .field { grid-template-columns: 1.05em max-content minmax(0, 1fr); align-items: center; column-gap: .24em; }
 .tier-fields .field > .tier-icon { grid-area: 1 / 1; width: 1.05em; height: 1.05em; }
+.tier-icon.engine-tier-icon, .engine-option-icon { color: var(--accent); }
 #white-field .tier-icon { fill: white; stroke: #30392b; }
 #black-field .tier-icon { fill: #30392b; stroke: var(--text); }
 .tier-fields .field > span:not(.sr-only) {
@@ -171,11 +172,18 @@ h1 { font-size: 3.125em; line-height: 1; }
     border-radius: .28em;
     padding: .2em;
   }
-  .model-select :is(option, selectedcontent) .model-name { display: inline-block; flex: 0 0 4.6em; width: 4.6em; }
-  .model-select selectedcontent { display: inline-flex; align-items: center; }
-  .model-select selectedcontent .model-name { flex-basis: 4.26em; width: 4.26em; }
+  .model-select option.opponent-row { gap: 0; padding: .35em .5em; white-space: nowrap; }
+  .model-select option .opponent-option-icon { width: 1.1em; height: 1.1em; flex: 0 0 1.1em; margin-inline-end: .4em; }
+  .model-select option .opponent-option-icon:not(.engine-option-icon) { fill: currentColor; stroke: currentColor; }
+  .model-select option .opponent-family { flex: 0 0 5.5em; }
+  .model-select option .model-name { flex: 0 0 4.65em; }
+  .model-select hr { border: 0; border-top: 1px solid var(--muted); margin: .24em .45em; opacity: .55; }
+  .model-select selectedcontent { display: inline-flex; align-items: center; white-space: nowrap; }
+  .model-select selectedcontent :is(.opponent-option-icon, .opponent-family-slm) { display: none; }
+  .model-select selectedcontent .model-name { flex: 0 0 4.26em; }
+  .model-select selectedcontent .opponent-family { margin-inline-end: .4em; }
+  .model-select selectedcontent .opponent-family:not(.opponent-family-slm) ~ .model-name { flex-basis: auto; }
   .model-select selectedcontent .model-elo { column-gap: .12em; }
-  .model-select option { gap: 0; padding: .35em .5em; }
   .model-select option::checkmark { order: 2; margin-inline-start: auto; padding-inline-start: .4em; }
   .model-select option:not(:disabled):is(:hover, :focus-visible) { outline: 1px solid var(--accent); outline-offset: -1px; }
 }
