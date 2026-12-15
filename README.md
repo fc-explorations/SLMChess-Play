@@ -21,6 +21,8 @@ A chess game can be read as a sequence, with each move like the next token in a 
 
 **SLM Easy**, **SLM Medium**, and **SLM Strong** learn from different groups of rated Lichess players. Each level has checkpoints for the opening, general play, and the endgame, so the app can use a model suited to the phase. The Elo ranges describe players in the training data. They aren’t measured ratings for the models.
 
+The nine December 2026 checkpoints use 12 board-encoder blocks and were trained on 25.86 million positions. Every checkpoint improved held-out next-move accuracy compared with the previous lineup on the same evaluation positions. That measures move prediction, not playing Elo; it is not evidence of a measured rating increase.
+
 ## How the player chooses a move
 
 1. **The model proposes.** It scores possible moves from the current board and recent move history. The chess rules determine which of those moves are legal.
