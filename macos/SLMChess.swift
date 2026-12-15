@@ -21,7 +21,7 @@ final class Player: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         window.collectionBehavior.insert(.fullScreenPrimary)
         window.center()
         let loading = NSView()
-        status = NSTextField(labelWithString: "Starting SLMChess… First launch may take a moment.")
+        status = NSTextField(labelWithString: "Starting SLMChess…")
         status.font = .systemFont(ofSize: 16, weight: .medium)
         status.translatesAutoresizingMaskIntoConstraints = false
         loading.addSubview(status)
@@ -72,6 +72,7 @@ final class Player: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         var env = ProcessInfo.processInfo.environment
         env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
         env.removeValue(forKey: "SLMCHESS_CHECKPOINTS")
+        env["SLMCHESS_STOCKFISH"] = resources.appendingPathComponent("engines/stockfish").path
         p.environment = env
         // The program does not need an open Terminal, and discarding request logs is deliberate.
         p.standardOutput = FileHandle.nullDevice
@@ -94,8 +95,7 @@ final class Player: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         }
         guard server?.isRunning == true, Date() < cutoff else {
             if server?.isRunning == true { server?.terminate() }
-            let detail = readiness.flatMap { try? String(contentsOf: $0.deletingPathExtension().appendingPathExtension("error"), encoding: .utf8) }
-            showFailure(detail ?? "The bundled chess service did not start. Try opening SLMChess again.")
+            showFailure("The bundled chess service did not start. Try opening SLMChess again.")
             return
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100)) { [weak self] in

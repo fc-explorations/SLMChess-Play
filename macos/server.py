@@ -5,7 +5,10 @@ import sys
 from threading import Thread
 import time
 
-from native_first_launch import ensure_chess
+import torch
+from werkzeug.serving import make_server
+
+from smlchess.app import create_app
 
 
 def stop_when_parent_exits(owner):
@@ -18,17 +21,6 @@ if __name__ == "__main__":
     readiness = Path(sys.argv[1])
     owner = int(sys.argv[2])
     Thread(target=stop_when_parent_exits, args=(owner,), daemon=True).start()
-    try:
-        ensure_chess()
-    except Exception:
-        readiness.with_suffix(".error").write_text(
-            "The first launch needs internet to install the chess library from PyPI. Check your connection and open SLMChess again."
-        )
-        raise
-    import torch
-    from werkzeug.serving import make_server
-    from smlchess.app import create_app
-
     torch.set_num_threads(min(4, torch.get_num_threads()))
     app = create_app()
     try:

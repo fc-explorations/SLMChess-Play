@@ -19,18 +19,39 @@ runtime="$resources/python"
 player="$resources/player"
 mkdir -p "$app/Contents/MacOS" "$resources" "$player"
 ditto "$python_root" "$runtime"
-# Populate only the locked runtime; never copy a developer virtualenv or cache.
-# The public installer fetches python-chess separately on first launch.
-sed '/^python-chess==/d' requirements-play.txt > "$scratch/requirements-bundle.txt"
-uv pip install --python "$runtime/bin/python3.12" --target "$runtime/lib/python3.12/site-packages" --no-compile-bytecode -r "$scratch/requirements-bundle.txt"
-"$runtime/bin/python3.12" -I -B -c 'from importlib.util import find_spec; assert find_spec("chess") is None'
+# Populate only the pinned runtime; never copy a developer virtualenv or cache.
+uv pip install --python "$runtime/bin/python3.12" --target "$runtime/lib/python3.12/site-packages" --no-compile-bytecode -r requirements-play.txt
+third_party="$resources/ThirdParty"
+mkdir -p "$third_party" "$resources/engines"
+fetch_pinned() {
+  curl -fLsS --retry 2 "$1" -o "$2"
+  [[ "$(shasum -a256 "$2" | awk '{print $1}')" == "$3" ]]
+}
+stockfish_url="https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-macos-universal.tar.gz"
+stockfish_sha=a1f0e3bcc5a6927a11fe6fc8e54a779754645f3c2bae2cf13420fd1957adaa77
+if [[ -n "${SLMCHESS_STOCKFISH_ARCHIVE:-}" ]]; then
+  cp "$SLMCHESS_STOCKFISH_ARCHIVE" "$scratch/stockfish.tar.gz"
+  [[ "$(shasum -a256 "$scratch/stockfish.tar.gz" | awk '{print $1}')" == "$stockfish_sha" ]]
+else
+  fetch_pinned "$stockfish_url" "$scratch/stockfish.tar.gz" "$stockfish_sha"
+fi
+mkdir "$scratch/upstream"
+tar -xzf "$scratch/stockfish.tar.gz" -C "$scratch/upstream"
+stockfish="$scratch/upstream/stockfish"
+xcrun lipo "$stockfish/stockfish-macos-universal" -thin arm64 -output "$resources/engines/stockfish"
+chmod 755 "$resources/engines/stockfish"
+codesign --force --sign - "$resources/engines/stockfish"
+mkdir "$third_party/stockfish-19"
+cp "$stockfish/"{Copying.txt,AUTHORS,README.md} "$third_party/stockfish-19/"
+cp -R "$stockfish/"{src,scripts} "$third_party/stockfish-19/"
+fetch_pinned "https://files.pythonhosted.org/packages/93/09/7d04d7581ae3bb8b598017941781bceb7959dd1b13e3ebf7b6a2cd843bc9/chess-1.11.2.tar.gz" "$third_party/chess-1.11.2-source.tar.gz" a8b43e5678fdb3000695bdaa573117ad683761e5ca38e591c4826eba6d25bb39
+cp COPYING THIRD_PARTY.md "$third_party/"
 for part in checkpoints docs smlchess web; do
   mkdir -p "$player/$part"
   rsync -a --exclude '__pycache__' --exclude '*.pyc' --exclude '.DS_Store' "$part/" "$player/$part/"
 done
-cp README.md requirements-play.txt "$player/"
+cp README.md requirements-play.txt COPYING THIRD_PARTY.md "$player/"
 cp macos/server.py "$player/native_server.py"
-cp macos/first_launch.py "$player/native_first_launch.py"
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

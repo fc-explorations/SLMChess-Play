@@ -7,6 +7,8 @@
 
 # SLMChess Play
 
+**[Download SLMChess.app for Apple silicon (.dmg)](https://github.com/fc-explorations/SLMChess-Play/releases/latest/download/SLMChess.dmg)**
+
 **What happens when you teach a small model to predict the next chess move from human games?** SLMChess lets you play the answer on your Mac. Pick a training level, set up a position, or let two models play each other. Everything runs locally after setup.
 
 [Download for Apple silicon](https://github.com/fc-explorations/SLMChess-Play/releases/latest) · [Quick start](#quick-start) · [How the player chooses a move](#how-the-player-chooses-a-move)
@@ -31,7 +33,7 @@ Lookahead is on by default. It runs after the model scores the moves, so you can
 2. Open the disk image and drag **SLMChess.app** to **Applications**. Then open **SLMChess** from Applications.
 3. Choose **Play White**, **Play Black**, or **Model vs. model**, then click **New game**.
 
-Python, the player, and all nine trained models are included. The first launch downloads the pinned chess library from PyPI automatically. After that, play works offline. No Terminal or account is needed. Optional Stockfish is [installed separately](#optional-play-against-stockfish).
+SLMChess.app includes Python, the chess library, Stockfish 19, and all nine trained models. No Terminal, Homebrew, or first-launch download is needed. Play and analysis work offline.
 
 This community build is not Apple-notarized. If macOS blocks the first launch and you trust the GitHub download, first verify the published checksum, then follow [Apple’s Open Anyway instructions](https://support.apple.com/en-gb/102445). There is no need to change your system-wide security settings. The app was tested on Apple silicon; it does not support Intel Macs.
 
@@ -50,21 +52,19 @@ The launcher opens the board at `http://127.0.0.1:18765/`. This source setup nee
 - **Same position, two settings.** Open **Set up position**, place pieces or paste a FEN, and start from there. Try the same position with tactical lookahead on and off. Set **Move variety** to 1 if you want to isolate the effect of the tactical check.
 - **Model vs. model.** Pick the levels for both sides and use **Auto-play** to watch them. Use **Replay** to step through the game or **Copy PGN** to take it to another chess app.
 
-## Optional: play against Stockfish
+## Stockfish
 
-The nine SLM models work out of the box. To add the local Stockfish opponent, install it once with Homebrew and reload the board:
+The Mac app includes Stockfish 19. Choose **Stockfish Easy**, **Stockfish Medium**, or **Stockfish Strong** in either player menu. The presets use skill levels 0, 5, and 20 at a fixed 12,000-node budget; these are not Elo ratings. SLM’s **Tactical lookahead** and **Move variety** do not change Stockfish’s play.
 
-```sh
-brew install stockfish
-```
-
-Choose **Stockfish Easy**, **Stockfish Medium**, or **Stockfish Strong** in either player menu. Easy uses Stockfish’s lowest built-in skill (0); Medium uses 5 and Strong uses 20. These are skill settings, not Elo ratings. All three use a fixed 12,000-node budget per move. SLM’s **Tactical lookahead** and **Move variety** do not change Stockfish’s play.
-
-Stockfish runs locally and is not bundled in the ZIP. If you use a separate installation, set `SLMCHESS_STOCKFISH` to the path of the executable before launching. For comparisons, keep the Stockfish version and preset fixed, and swap colors over the same positions.
+When running from source rather than using the Mac app, an installed Stockfish can be detected from PATH or specified with `SLMCHESS_STOCKFISH`.
 
 ### Evaluation bar
 
-With Stockfish installed, turn on **Settings → Evaluation bar** to see its position score beside the board. The bar matches the board palette and works during play and replay. Positive values favor your side, or White in **Model vs. model**; `M3` means mate in three and `−M3` means the opponent has mate in three. Analysis is separate from both players and doesn’t change their moves. The bar is off by default.
+Turn on **Settings → Evaluation bar** to see its position score beside the board. The bar matches the board palette and works during play and replay. Positive values favor your side, or White in **Model vs. model**; `M3` means mate in three and `−M3` means the opponent has mate in three. Analysis is separate from both players and doesn’t change their moves. The bar is off by default.
+
+## License
+
+The public player software is [GPLv3](COPYING). [Third-party notices and corresponding source](THIRD_PARTY.md) cover Stockfish, the chess library, and the other bundled components.
 
 ## What’s included
 
