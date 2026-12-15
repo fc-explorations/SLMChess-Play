@@ -24,7 +24,7 @@ Lookahead is on by default. It runs after the model scores the moves, so you can
 2. Open the disk image and drag **SLMChess.app** to **Applications**. Then open **SLMChess** from Applications.
 3. Choose **Play White**, **Play Black**, or **Model vs. model**, then click **New game**.
 
-Python, the player, and all nine trained models are included. You don’t need Terminal, an account, or an internet connection after downloading. Optional Stockfish is [installed separately](#optional-play-against-stockfish).
+Python, the player, and all nine trained models are included. The first launch downloads the pinned chess library from PyPI automatically. After that, play works offline. No Terminal or account is needed. Optional Stockfish is [installed separately](#optional-play-against-stockfish).
 
 This community build is not Apple-notarized. If macOS blocks the first launch and you trust the GitHub download, first verify the published checksum, then follow [Apple’s Open Anyway instructions](https://support.apple.com/en-gb/102445). There is no need to change your system-wide security settings. The app was tested on Apple silicon; it does not support Intel Macs.
 

@@ -20,13 +20,17 @@ player="$resources/player"
 mkdir -p "$app/Contents/MacOS" "$resources" "$player"
 ditto "$python_root" "$runtime"
 # Populate only the locked runtime; never copy a developer virtualenv or cache.
-uv pip install --python "$runtime/bin/python3.12"   --target "$runtime/lib/python3.12/site-packages" --no-compile-bytecode -r requirements-play.txt
+# The public installer fetches python-chess separately on first launch.
+sed '/^python-chess==/d' requirements-play.txt > "$scratch/requirements-bundle.txt"
+uv pip install --python "$runtime/bin/python3.12" --target "$runtime/lib/python3.12/site-packages" --no-compile-bytecode -r "$scratch/requirements-bundle.txt"
+"$runtime/bin/python3.12" -I -B -c 'from importlib.util import find_spec; assert find_spec("chess") is None'
 for part in checkpoints docs smlchess web; do
   mkdir -p "$player/$part"
   rsync -a --exclude '__pycache__' --exclude '*.pyc' --exclude '.DS_Store' "$part/" "$player/$part/"
 done
 cp README.md requirements-play.txt "$player/"
 cp macos/server.py "$player/native_server.py"
+cp macos/first_launch.py "$player/native_first_launch.py"
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

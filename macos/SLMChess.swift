@@ -21,7 +21,7 @@ final class Player: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         window.collectionBehavior.insert(.fullScreenPrimary)
         window.center()
         let loading = NSView()
-        status = NSTextField(labelWithString: "Starting SLMChess…")
+        status = NSTextField(labelWithString: "Starting SLMChess… First launch may take a moment.")
         status.font = .systemFont(ofSize: 16, weight: .medium)
         status.translatesAutoresizingMaskIntoConstraints = false
         loading.addSubview(status)
@@ -78,7 +78,7 @@ final class Player: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         p.standardError = FileHandle.nullDevice
         try p.run()
         server = p
-        pollReady(until: Date().addingTimeInterval(35))
+        pollReady(until: Date().addingTimeInterval(50))
     }
 
     private func pollReady(until cutoff: Date) {
@@ -93,8 +93,9 @@ final class Player: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             return
         }
         guard server?.isRunning == true, Date() < cutoff else {
-            server?.terminate()
-            showFailure("The bundled chess service did not start. Try opening SLMChess again.")
+            if server?.isRunning == true { server?.terminate() }
+            let detail = readiness.flatMap { try? String(contentsOf: $0.deletingPathExtension().appendingPathExtension("error"), encoding: .utf8) }
+            showFailure(detail ?? "The bundled chess service did not start. Try opening SLMChess again.")
             return
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100)) { [weak self] in
